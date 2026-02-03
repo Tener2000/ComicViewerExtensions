@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comic Viewer</title>
+    <link rel="stylesheet" href="viewer.css">
+</head>
+
+<body>
+    <!-- ツールバー -->
+    <div class="toolbar" id="toolbar">
+        <div class="toolbar-left">
+            <button class="tool-btn" id="btnBack" title="戻る">
+                <span>←</span>
+            </button>
+            <span class="file-name" id="fileName">-</span>
+        </div>
+        <div class="toolbar-center">
+            <span class="page-info" id="pageInfo">- / -</span>
+        </div>
+        <div class="toolbar-right">
+            <button class="tool-btn" id="btnSingle" title="単ページ表示">
+                <span>📄</span>
+            </button>
+            <button class="tool-btn" id="btnSpread" title="見開き表示">
+                <span>📖</span>
+            </button>
+            <button class="tool-btn" id="btnShiftOne" title="1ページずらす">
+                <span>½</span>
+            </button>
+            <div class="divider"></div>
+            <button class="tool-btn" id="btnRTL" title="右綴じ">
+                <span>→|</span>
+            </button>
+            <button class="tool-btn" id="btnLTR" title="左綴じ">
+                <span>|←</span>
+            </button>
+            <div class="divider"></div>
+            <select class="fit-select" id="fitSelect">
+                <option value="fitHeight">天地フィット</option>
+                <option value="fitWidth">左右フィット</option>
+                <option value="fitAuto">自動フィット</option>
+                <option value="original">オリジナル</option>
+            </select>
+            <div class="divider"></div>
+            <button class="tool-btn" id="btnZoomOut" title="縮小">
+                <span>−</span>
+            </button>
+            <span class="zoom-level" id="zoomLevel">100%</span>
+            <button class="tool-btn" id="btnZoomIn" title="拡大">
+                <span>+</span>
+            </button>
+            <div class="divider"></div>
+            <button class="tool-btn" id="btnThumbnails" title="サムネイル一覧">
+                <span>🖼</span>
+            </button>
+            <button class="tool-btn" id="btnFullscreen" title="フルスクリーン">
+                <span>⛶</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- メイン表示エリア -->
+    <div class="viewer-container" id="viewerContainer">
+        <div class="page-display" id="pageDisplay">
+            <img id="pageImage1" class="page-image" alt="">
+            <img id="pageImage2" class="page-image" alt="" style="display: none;">
+        </div>
+
+        <!-- ナビゲーションエリア -->
+        <div class="nav-area nav-prev" id="navPrev"></div>
+        <div class="nav-area nav-next" id="navNext"></div>
+    </div>
+
+    <!-- サムネイル一覧パネル -->
+    <div class="thumbnail-panel" id="thumbnailPanel">
+        <div class="thumbnail-header">
+            <h2>ページ一覧</h2>
+            <button class="close-btn" id="closeThumbnails">✕</button>
+        </div>
+        <div class="thumbnail-grid" id="thumbnailGrid"></div>
+    </div>
+
+    <!-- フォルダビュー（ファイル選択画面） -->
+    <div class="folder-view" id="folderView" style="display: none;">
+        <div class="folder-header">
+            <h1>📚 コミック一覧</h1>
+            <label class="file-input-label">
+                <input type="file" id="addMoreFiles" webkitdirectory hidden>
+                <span class="btn-add">+ フォルダを追加</span>
+            </label>
+        </div>
+        <div class="folder-grid" id="folderGrid"></div>
+    </div>
+
+    <!-- ローディング -->
+    <div class="loading hidden" id="loading">
+        <div class="spinner"></div>
+        <p>読み込み中...</p>
+    </div>
+
+    <script src="../lib/jszip.min.js"></script>
+    <script src="../lib/libunrar.js"></script>
+    <script src="viewer.js"></script>
+</body>
+
+</html>

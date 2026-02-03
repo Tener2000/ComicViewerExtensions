@@ -1,0 +1,471 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0d0d14;
+    color: #eee;
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* ツールバー */
+.toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: rgba(26, 26, 46, 0.95);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    z-index: 100;
+    border-bottom: 1px solid #2d2d44;
+    transition: transform 0.3s ease;
+}
+
+.toolbar.hidden {
+    transform: translateY(-100%);
+}
+
+.toolbar-left,
+.toolbar-center,
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-left {
+    flex: 1;
+}
+
+.toolbar-right {
+    flex: 1;
+    justify-content: flex-end;
+}
+
+.file-name {
+    font-size: 14px;
+    color: #aaa;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.page-info {
+    font-size: 14px;
+    color: #fff;
+    font-weight: 500;
+}
+
+.tool-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #aaa;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.tool-btn:hover {
+    background: #2d2d44;
+    color: #fff;
+}
+
+.tool-btn.active {
+    background: #667eea;
+    color: #fff;
+}
+
+.divider {
+    width: 1px;
+    height: 24px;
+    background: #3d3d5c;
+    margin: 0 4px;
+}
+
+.fit-select {
+    padding: 6px 10px;
+    border: 1px solid #3d3d5c;
+    border-radius: 6px;
+    background: #1a1a2e;
+    color: #eee;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.fit-select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.zoom-level {
+    font-size: 12px;
+    color: #aaa;
+    min-width: 45px;
+    text-align: center;
+}
+
+/* ビューワーコンテナ */
+.viewer-container {
+    position: fixed;
+    top: 48px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    background: #0d0d14;
+}
+
+.viewer-container.fullscreen {
+    top: 0;
+}
+
+.page-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.page-image {
+    max-height: calc(100vh - 48px);
+    max-width: 100%;
+    object-fit: contain;
+    user-select: none;
+    transition: transform 0.1s ease;
+}
+
+.page-image.fit-height {
+    max-height: calc(100vh - 48px);
+    max-width: none;
+    width: auto;
+}
+
+.page-image.fit-width {
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+}
+
+.page-image.fit-auto {
+    max-height: calc(100vh - 48px);
+    max-width: 100%;
+}
+
+.page-image.original {
+    max-height: none;
+    max-width: none;
+}
+
+/* ナビゲーションエリア */
+.nav-area {
+    position: fixed;
+    top: 48px;
+    bottom: 0;
+    width: 25%;
+    cursor: pointer;
+    z-index: 50;
+}
+
+.nav-prev {
+    left: 0;
+}
+
+.nav-next {
+    right: 0;
+}
+
+.nav-area:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* サムネイルパネル */
+.thumbnail-panel {
+    position: fixed;
+    top: 0;
+    right: -320px;
+    width: 320px;
+    height: 100vh;
+    background: rgba(26, 26, 46, 0.98);
+    backdrop-filter: blur(10px);
+    z-index: 350;
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.thumbnail-panel.open {
+    right: 0;
+}
+
+.thumbnail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border-bottom: 1px solid #2d2d44;
+}
+
+.thumbnail-header h2 {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.close-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #aaa;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.close-btn:hover {
+    background: #2d2d44;
+    color: #fff;
+}
+
+.thumbnail-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    align-content: start;
+}
+
+.thumbnail-item {
+    aspect-ratio: 2/3;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+    position: relative;
+    background: #252540;
+}
+
+.thumbnail-item:hover {
+    border-color: #667eea;
+    transform: scale(1.02);
+}
+
+.thumbnail-item.current {
+    border-color: #667eea;
+}
+
+.thumbnail-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumbnail-item .page-num {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* フォルダビュー */
+.folder-view {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0d0d14;
+    z-index: 300;
+    overflow-y: auto;
+}
+
+.folder-header {
+    position: sticky;
+    top: 0;
+    background: rgba(13, 13, 20, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2d2d44;
+}
+
+.folder-header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.btn-add {
+    padding: 10px 20px;
+    background: #2d2d44;
+    border-radius: 8px;
+    color: #aaa;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-add:hover {
+    background: #3d3d5c;
+    color: #fff;
+}
+
+.folder-grid {
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+}
+
+.comic-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid #2d2d44;
+}
+
+.comic-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border-color: #667eea;
+}
+
+.comic-card .cover {
+    aspect-ratio: 2/3;
+    background: #252540;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    font-size: 48px;
+}
+
+.comic-card .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.comic-card .info {
+    padding: 12px;
+}
+
+.comic-card .title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #eee;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ローディング */
+.loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(13, 13, 20, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 400;
+}
+
+.loading.hidden {
+    display: none;
+}
+
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid #2d2d44;
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading p {
+    margin-top: 16px;
+    color: #aaa;
+    font-size: 14px;
+}
+
+/* フルスクリーン時 */
+body.fullscreen .toolbar {
+    transform: translateY(-100%);
+}
+
+body.fullscreen .viewer-container {
+    top: 0;
+}
+
+body.fullscreen .page-image {
+    max-height: 100vh;
+}
+
+body.fullscreen .page-image.fit-height {
+    max-height: 100vh;
+}
+
+body.fullscreen .nav-area {
+    top: 0;
+}
+
+body.fullscreen:hover .toolbar {
+    transform: translateY(0);
+}
+
+/* スクロールバー */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1a2e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3d3d5c;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #4d4d6c;
+}
